@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, RefreshCw, X } from "lucide-react";
+import { ExternalLink, Loader2, RefreshCw, X } from "lucide-react";
 import type { RoomSummary } from "@/types/database";
 
 interface SummaryPanelProps {
@@ -58,7 +58,7 @@ export function SummaryPanel({
         {isSummarizing && (
           <p className="flex items-center gap-2" style={{ color: "var(--zen-muted)" }}>
             <Loader2 className="w-4 h-4 animate-spin" />
-            Reading the notes…
+            Reading the notes and resources. This can take a minute or two…
           </p>
         )}
 
@@ -79,6 +79,45 @@ export function SummaryPanel({
                 <li key={i}>{point}</li>
               ))}
             </ul>
+            {summary.resources?.length > 0 && (
+              <section className="space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--zen-muted)" }}>
+                  From the resources
+                </h3>
+                <ul className="space-y-2">
+                  {summary.resources.map((r) => (
+                    <li key={r.id} style={{ color: "var(--zen-text)" }}>
+                      <a
+                        href={r.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:opacity-70"
+                      >
+                        {r.title}
+                        <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                      </a>
+                      <p className="mt-0.5">{r.takeaway}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {summary.unread?.length > 0 && (
+              <section className="space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--zen-muted)" }}>
+                  Couldn&apos;t read
+                </h3>
+                <ul className="space-y-1.5 text-xs" style={{ color: "var(--zen-muted)" }}>
+                  {summary.unread.map((r) => (
+                    <li key={r.id}>
+                      <span className="font-medium" style={{ color: "var(--zen-text)" }}>{r.title}</span>
+                      {" — "}
+                      {r.reason}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {summary.created_at && (
               <p className="text-xs" style={{ color: "var(--zen-muted)" }}>
                 Summarized by {summary.created_username},{" "}
@@ -93,8 +132,8 @@ export function SummaryPanel({
         className="px-4 py-2 text-xs border-t"
         style={{ borderColor: "var(--zen-border)", color: "var(--zen-muted)" }}
       >
-        Made by Google Gemini from this room&apos;s notes, which are sent to Google. Keep personal
-        details out of them.
+        Made by Google Gemini from this room&apos;s notes and resources, which are sent to Google.
+        Keep personal details out of them. Google Docs can&apos;t be read.
       </p>
     </aside>
   );

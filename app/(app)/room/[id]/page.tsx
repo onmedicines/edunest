@@ -46,7 +46,8 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
     supabase.from("notes").select("*").eq("room_id", id).single(),
     supabase
       .from("resources")
-      .select("*")
+      // Not the digest: it's only for the server's summaries.
+      .select("id, room_id, url, title, resource_type, added_by, added_username, added_at")
       .eq("room_id", id)
       .order("added_at", { ascending: true })
       .limit(100),

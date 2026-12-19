@@ -5,21 +5,10 @@ import { PlayCircle, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { VideoState } from "@/types/database";
+import { extractVideoId } from "@/lib/utils";
 
 export interface VideoPlayerHandle {
   getLiveState: () => VideoState | null;
-}
-
-function extractVideoId(input: string): string | null {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-    /^([a-zA-Z0-9_-]{11})$/,
-  ];
-  for (const pattern of patterns) {
-    const match = input.match(pattern);
-    if (match) return match[1];
-  }
-  return null;
 }
 
 declare global {

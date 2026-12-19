@@ -640,6 +640,7 @@ export function RoomShell({ room, currentUser, initialState }: RoomShellProps) {
                 isSummarizing={isSummarizing}
                 summaryError={summaryError}
                 onSummarize={handleSummarize}
+                hasResources={resources.length > 0}
               />
             )}
             {/* VideoPlayer stays mounted so playback survives tab switches and

@@ -19,6 +19,8 @@ interface NotesProps {
   isSummarizing: boolean;
   summaryError: string | null;
   onSummarize: () => void;
+  /** Resources count as something to summarize, even with no notes. */
+  hasResources: boolean;
 }
 
 export function Notes({
@@ -30,6 +32,7 @@ export function Notes({
   isSummarizing,
   summaryError,
   onSummarize,
+  hasResources,
 }: NotesProps) {
   const [mode, setMode] = useState<NotesMode>("split");
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -53,6 +56,7 @@ export function Notes({
   }, [content, roomId]);
 
   const hasNotes = content.trim().length > 0;
+  const canSummarize = hasNotes || hasResources;
 
   const handleSummaryClick = () => {
     if (summaryOpen) {
@@ -97,11 +101,11 @@ export function Notes({
           </span>
           <button
             onClick={handleSummaryClick}
-            disabled={!hasNotes && !summary}
+            disabled={!canSummarize && !summary}
             aria-expanded={summaryOpen}
             className="flex items-center gap-1 text-xs px-2 py-1 rounded-md font-medium transition-colors disabled:opacity-40"
             style={{ background: "var(--zen-sage-light)", color: "var(--zen-sage-dark)" }}
-            title="Get the important points, using Google Gemini"
+            title="Get the important points from the notes and resources, using Google Gemini"
           >
             <Sparkles className="w-3 h-3" />
             Summarize
@@ -187,7 +191,7 @@ export function Notes({
             summary={summary}
             isSummarizing={isSummarizing}
             error={summaryError}
-            canSummarize={hasNotes}
+            canSummarize={canSummarize}
             onSummarize={onSummarize}
             onClose={() => setSummaryOpen(false)}
           />

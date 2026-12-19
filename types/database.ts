@@ -75,8 +75,26 @@ export interface RoomSummary {
   room_id: string;
   points: string[];
   created_username: string;
+  resources: SummaryResource[];
+  unread: UnreadResource[];
   created_at: string | null;
   started_at: string | null;
+}
+
+/** A resource the summary drew on, with what it adds. */
+export interface SummaryResource {
+  id: string;
+  title: string;
+  url: string;
+  takeaway: string;
+}
+
+/** A resource the summary couldn't read, and why. */
+export interface UnreadResource {
+  id: string;
+  title: string;
+  url: string;
+  reason: string;
 }
 
 export interface Resource {
@@ -88,6 +106,7 @@ export interface Resource {
   added_by: string;
   added_username: string;
   added_at: string;
+  digest?: string | null;
 }
 
 export interface RoomState {

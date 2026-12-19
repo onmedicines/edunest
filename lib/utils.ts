@@ -34,6 +34,33 @@ export function detectResourceType(url: string): ResourceType {
   return "link";
 }
 
+const VIDEO_ID = /^[a-zA-Z0-9_-]{11}$/;
+
+/** Gets the 11-character video id from a YouTube link, or from a bare id. */
+export function extractVideoId(input: string): string | null {
+  const text = input.trim();
+  if (VIDEO_ID.test(text)) return text;
+
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www\.|m\.|music\.)/, "");
+  let id: string | null = null;
+  if (host === "youtu.be") {
+    id = url.pathname.split("/")[1] ?? null;
+  } else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    id = url.searchParams.get("v");
+    if (!id) {
+      const match = url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/?#]+)/);
+      id = match?.[1] ?? null;
+    }
+  }
+  return id && VIDEO_ID.test(id) ? id : null;
+}
+
 export function normalizeUrl(url: string): string {
   if (!url.startsWith("http://") && !url.startsWith("https://")) {
     return `https://${url}`;
