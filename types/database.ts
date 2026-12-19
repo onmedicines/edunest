@@ -71,6 +71,14 @@ export interface Note {
   updated_at: string;
 }
 
+export interface RoomSummary {
+  room_id: string;
+  points: string[];
+  created_username: string;
+  created_at: string | null;
+  started_at: string | null;
+}
+
 export interface Resource {
   id: string;
   room_id: string;

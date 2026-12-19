@@ -1,4 +1,4 @@
-import type { Message, Resource, Todo, TimerState, VideoState } from "@/types/database";
+import type { Message, Resource, RoomSummary, Todo, TimerState, VideoState } from "@/types/database";
 
 export const CHANNEL_NAME = (roomId: string) => `room:${roomId}`;
 
@@ -7,6 +7,7 @@ export const EVENTS = {
   CHAT_NEW: "chat:new",
   CHAT_REACTION: "chat:reaction",
   NOTES_UPDATE: "notes:update",
+  SUMMARY_UPDATE: "summary:update",
   VIDEO_STATE: "video:state",
   VIDEO_STATE_REQUEST: "video:state-request",
   TIMER_STATE: "timer:state",
@@ -36,6 +37,10 @@ export interface ChatReactionPayload {
 export interface NotesUpdatePayload {
   content: string;
   updatedBy: string;
+}
+
+export interface SummaryUpdatePayload {
+  summary: RoomSummary;
 }
 
 export interface VideoStatePayload extends VideoState {

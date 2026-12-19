@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { RoomShell } from "./_components/RoomShell";
-import type { Message, Note, Resource, RoomState, Todo, Room } from "@/types/database";
+import type { Message, Note, Resource, RoomState, RoomSummary, Todo, Room } from "@/types/database";
 
 // Must await params in Next.js 16
 export default async function RoomPage({ params }: { params: Promise<{ id: string }> }) {
@@ -35,6 +35,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
     { data: resourcesData },
     { data: roomStateData },
     { data: todosData },
+    { data: summaryData },
   ] = await Promise.all([
     supabase
       .from("messages")
@@ -55,6 +56,13 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
       .select("*")
       .eq("room_id", id)
       .order("created_at", { ascending: true }),
+    // The row exists from the first attempt; created_at means one was saved.
+    supabase
+      .from("room_summaries")
+      .select("*")
+      .eq("room_id", id)
+      .not("created_at", "is", null)
+      .maybeSingle(),
   ]);
 
   await membershipUpsert;
@@ -62,6 +70,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
   const initialState = {
     messages: (messagesData as Message[]) ?? [],
     notes: (notesData as Note | null)?.content ?? "",
+    summary: (summaryData as RoomSummary | null) ?? null,
     resources: (resourcesData as Resource[]) ?? [],
     todos: (todosData as Todo[]) ?? [],
     timerState: roomStateData

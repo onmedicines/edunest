@@ -1,5 +1,6 @@
 -- Study Room — Supabase Schema
--- Run this in the Supabase Dashboard → SQL Editor
+-- Base tables. scripts/migrate.mjs runs this on an empty database, then applies
+-- supabase/migrations on top. Add later changes there, not here.
 
 -- Enable UUID extension
 create extension if not exists "uuid-ossp";

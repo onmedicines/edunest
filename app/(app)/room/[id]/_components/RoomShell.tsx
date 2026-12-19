@@ -14,12 +14,13 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { CHANNEL_NAME, EVENTS } from "@/lib/realtime/types";
 import { useVoiceChannel } from "@/lib/realtime/useVoiceChannel";
+import { saveNotes } from "@/actions/notes";
 import type {
   Message, Resource, Todo, TimerState, VideoState,
-  PresenceUser, Room,
+  PresenceUser, Room, RoomSummary,
 } from "@/types/database";
 import type {
-  ChatNewPayload, ChatReactionPayload, NotesUpdatePayload,
+  ChatNewPayload, ChatReactionPayload, NotesUpdatePayload, SummaryUpdatePayload,
   VideoStatePayload, VideoStateRequestPayload, TimerStatePayload,
   ResourceAddPayload, ResourceRemovePayload, TodoUpdatePayload, HandTogglePayload,
 } from "@/lib/realtime/types";
@@ -44,6 +45,7 @@ interface CurrentUser {
 interface InitialState {
   messages: Message[];
   notes: string;
+  summary: RoomSummary | null;
   resources: Resource[];
   todos: Todo[];
   timerState: TimerState;
@@ -65,6 +67,9 @@ export function RoomShell({ room, currentUser, initialState }: RoomShellProps) {
   // ── State ──────────────────────────────────────────────────────────────
   const [messages, setMessages] = useState<Message[]>(initialState.messages);
   const [notes, setNotes] = useState(initialState.notes);
+  const [summary, setSummary] = useState<RoomSummary | null>(initialState.summary);
+  const [isSummarizing, setIsSummarizing] = useState(false);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
   const [resources, setResources] = useState<Resource[]>(initialState.resources);
   const [todos, setTodos] = useState<Todo[]>(initialState.todos);
   const [timerState, setTimerState] = useState<TimerState>(initialState.timerState);
@@ -179,6 +184,15 @@ export function RoomShell({ room, currentUser, initialState }: RoomShellProps) {
         if (payload.updatedBy !== currentUser.id) {
           setNotes(payload.content);
         }
+      }
+    );
+
+    channel.on<SummaryUpdatePayload>(
+      "broadcast",
+      { event: EVENTS.SUMMARY_UPDATE },
+      ({ payload }) => {
+        setSummary(payload.summary);
+        setSummaryError(null);
       }
     );
 
@@ -392,6 +406,29 @@ export function RoomShell({ room, currentUser, initialState }: RoomShellProps) {
     [currentUser.id, broadcast]
   );
 
+  // ── Summary ────────────────────────────────────────────────────────────
+  const handleSummarize = useCallback(async () => {
+    setIsSummarizing(true);
+    setSummaryError(null);
+    try {
+      // Notes save on a delay, so save now to include the latest typing.
+      const { error: saveError } = await saveNotes(room.id, notes);
+      if (saveError) throw new Error(saveError);
+
+      const response = await fetch(`/api/rooms/${room.id}/summary`, { method: "POST" });
+      const body: { summary?: RoomSummary; error?: string } = await response.json().catch(() => ({}));
+      if (!response.ok || !body.summary) {
+        throw new Error(body.error ?? "Couldn't create the summary. Please try again.");
+      }
+      setSummary(body.summary);
+      broadcast(EVENTS.SUMMARY_UPDATE, { summary: body.summary });
+    } catch (error) {
+      setSummaryError(error instanceof Error ? error.message : "Couldn't create the summary.");
+    } finally {
+      setIsSummarizing(false);
+    }
+  }, [room.id, notes, broadcast]);
+
   // ── Video sync ─────────────────────────────────────────────────────────
   const handleVideoChange = useCallback(
     (newState: Partial<VideoState>) => {
@@ -599,6 +636,10 @@ export function RoomShell({ room, currentUser, initialState }: RoomShellProps) {
                 roomName={room.name}
                 content={notes}
                 onChange={handleNotesChange}
+                summary={summary}
+                isSummarizing={isSummarizing}
+                summaryError={summaryError}
+                onSummarize={handleSummarize}
               />
             )}
             {/* VideoPlayer stays mounted so playback survives tab switches and
