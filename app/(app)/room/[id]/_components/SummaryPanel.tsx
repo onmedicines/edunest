@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Loader2, RefreshCw, X } from "lucide-react";
+import { Check, ExternalLink, FilePlus2, Loader2, RefreshCw, X } from "lucide-react";
 import type { RoomSummary } from "@/types/database";
 
 interface SummaryPanelProps {
@@ -8,7 +8,10 @@ interface SummaryPanelProps {
   isSummarizing: boolean;
   error: string | null;
   canSummarize: boolean;
+  isOutdated: boolean;
+  isInNotes: boolean;
   onSummarize: () => void;
+  onAddToNotes: () => void;
   onClose: () => void;
 }
 
@@ -17,7 +20,10 @@ export function SummaryPanel({
   isSummarizing,
   error,
   canSummarize,
+  isOutdated,
+  isInNotes,
   onSummarize,
+  onAddToNotes,
   onClose,
 }: SummaryPanelProps) {
   return (
@@ -72,6 +78,24 @@ export function SummaryPanel({
           </p>
         )}
 
+        {summary && isOutdated && !isSummarizing && (
+          <div
+            className="flex items-center justify-between gap-2 rounded-md px-3 py-2 text-xs"
+            style={{ background: "var(--zen-surface-2)", color: "var(--zen-text)", border: "1px solid var(--zen-border)" }}
+          >
+            <span>
+              <strong>Out of date.</strong> The notes or resources changed since this summary.
+            </span>
+            <button
+              onClick={onSummarize}
+              disabled={!canSummarize}
+              className="flex-shrink-0 font-medium underline underline-offset-2 hover:opacity-70 disabled:opacity-40"
+            >
+              Refresh
+            </button>
+          </div>
+        )}
+
         {summary && (
           <>
             <ul className="list-disc pl-4 space-y-2" style={{ color: "var(--zen-text)" }}>
@@ -118,6 +142,16 @@ export function SummaryPanel({
                 </ul>
               </section>
             )}
+            <button
+              onClick={onAddToNotes}
+              disabled={isInNotes}
+              className="flex items-center gap-1 text-xs px-2 py-1 rounded-md font-medium transition-colors disabled:opacity-60"
+              style={{ background: "var(--zen-sage-light)", color: "var(--zen-sage-dark)" }}
+              title="Add the summary to the end of the notes"
+            >
+              {isInNotes ? <Check className="w-3 h-3" /> : <FilePlus2 className="w-3 h-3" />}
+              {isInNotes ? "Added to notes" : "Add to notes"}
+            </button>
             {summary.created_at && (
               <p className="text-xs" style={{ color: "var(--zen-muted)" }}>
                 Summarized by {summary.created_username},{" "}

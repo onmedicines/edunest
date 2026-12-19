@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { cannotReadReason, geminiErrorMessage, readResource, summarizeRoom, type ResourceMaterial } from "@/lib/gemini";
+import { summarySourceHash } from "@/lib/utils";
 import type { Resource, RoomSummary, SummaryResource, UnreadResource } from "@/types/database";
 
 // A route handler rather than a server action: Next.js runs a client's server
@@ -139,6 +140,7 @@ export async function POST(
         points,
         resources: summaryResources,
         unread,
+        source_hash: summarySourceHash(notes, resources.map((r) => r.id)),
         created_username: user.user_metadata?.username ?? "Anonymous",
         created_at: new Date().toISOString(),
         started_at: null,

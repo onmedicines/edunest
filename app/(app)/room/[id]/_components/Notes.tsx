@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Download, Sparkles } from "lucide-react";
 import { saveNotes } from "@/actions/notes";
+import { appendSummaryToNotes, summaryMarkdown } from "@/lib/utils";
 import type { RoomSummary } from "@/types/database";
 import { SummaryPanel } from "./SummaryPanel";
 
@@ -21,6 +22,8 @@ interface NotesProps {
   onSummarize: () => void;
   /** Resources count as something to summarize, even with no notes. */
   hasResources: boolean;
+  /** The notes or resources changed since the summary was made. */
+  isSummaryOutdated: boolean;
 }
 
 export function Notes({
@@ -33,6 +36,7 @@ export function Notes({
   summaryError,
   onSummarize,
   hasResources,
+  isSummaryOutdated,
 }: NotesProps) {
   const [mode, setMode] = useState<NotesMode>("split");
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -109,6 +113,13 @@ export function Notes({
           >
             <Sparkles className="w-3 h-3" />
             Summarize
+            {isSummaryOutdated && (
+              <span
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ background: "var(--zen-blue)" }}
+                aria-label="(summary out of date)"
+              />
+            )}
           </button>
           <button
             onClick={() => {
@@ -192,7 +203,10 @@ export function Notes({
             isSummarizing={isSummarizing}
             error={summaryError}
             canSummarize={canSummarize}
+            isOutdated={isSummaryOutdated}
+            isInNotes={!!summary && content.includes(summaryMarkdown(summary))}
             onSummarize={onSummarize}
+            onAddToNotes={() => summary && onChange(appendSummaryToNotes(content, summary))}
             onClose={() => setSummaryOpen(false)}
           />
         )}

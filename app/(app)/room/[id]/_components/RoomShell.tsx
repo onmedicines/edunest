@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Users,
@@ -15,6 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 import { CHANNEL_NAME, EVENTS } from "@/lib/realtime/types";
 import { useVoiceChannel } from "@/lib/realtime/useVoiceChannel";
 import { saveNotes } from "@/actions/notes";
+import { isSummaryOutdated } from "@/lib/utils";
 import type {
   Message, Resource, Todo, TimerState, VideoState,
   PresenceUser, Room, RoomSummary,
@@ -429,6 +430,12 @@ export function RoomShell({ room, currentUser, initialState }: RoomShellProps) {
     }
   }, [room.id, notes, broadcast]);
 
+  // Compared live, so everyone in the room sees when the summary falls behind.
+  const summaryOutdated = useMemo(
+    () => isSummaryOutdated(summary, notes, resources.map((r) => r.id)),
+    [summary, notes, resources]
+  );
+
   // ── Video sync ─────────────────────────────────────────────────────────
   const handleVideoChange = useCallback(
     (newState: Partial<VideoState>) => {
@@ -641,6 +648,7 @@ export function RoomShell({ room, currentUser, initialState }: RoomShellProps) {
                 summaryError={summaryError}
                 onSummarize={handleSummarize}
                 hasResources={resources.length > 0}
+                isSummaryOutdated={summaryOutdated}
               />
             )}
             {/* VideoPlayer stays mounted so playback survives tab switches and

@@ -77,6 +77,8 @@ export interface RoomSummary {
   created_username: string;
   resources: SummaryResource[];
   unread: UnreadResource[];
+  /** Fingerprint of the notes and resources it was made from (see summarySourceHash). */
+  source_hash: string | null;
   created_at: string | null;
   started_at: string | null;
 }
