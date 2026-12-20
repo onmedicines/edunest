@@ -41,7 +41,8 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
       .from("messages")
       .select("*")
       .eq("room_id", id)
-      .order("created_at", { ascending: true })
+      // The newest 50, reversed below so the chat reads oldest to newest.
+      .order("created_at", { ascending: false })
       .limit(50),
     supabase.from("notes").select("*").eq("room_id", id).single(),
     supabase
@@ -69,7 +70,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
   await membershipUpsert;
 
   const initialState = {
-    messages: (messagesData as Message[]) ?? [],
+    messages: ((messagesData as Message[] | null) ?? []).reverse(),
     notes: (notesData as Note | null)?.content ?? "",
     summary: (summaryData as RoomSummary | null) ?? null,
     resources: (resourcesData as Resource[]) ?? [],
